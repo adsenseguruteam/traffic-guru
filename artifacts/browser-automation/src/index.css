@@ -1,0 +1,95 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Rajdhani:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: 'Rajdhani', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Cyberpunk Dark Palette */
+  --color-background: hsl(240 10% 4%);
+  --color-foreground: hsl(190 80% 90%);
+  
+  --color-primary: hsl(190 100% 50%); /* Neon Cyan */
+  --color-primary-foreground: hsl(240 10% 4%);
+  
+  --color-secondary: hsl(320 100% 50%); /* Neon Pink */
+  --color-secondary-foreground: hsl(0 0% 100%);
+  
+  --color-accent: hsl(280 100% 60%); /* Neon Purple */
+  --color-accent-foreground: hsl(0 0% 100%);
+
+  --color-success: hsl(150 100% 50%); /* Neon Green */
+  --color-warning: hsl(45 100% 50%); /* Neon Yellow */
+  --color-error: hsl(350 100% 55%); /* Neon Red */
+
+  --color-card: hsl(240 10% 6%);
+  --color-card-foreground: hsl(190 80% 90%);
+  --color-card-border: hsl(190 50% 20%);
+
+  --color-muted: hsl(240 10% 12%);
+  --color-muted-foreground: hsl(240 10% 60%);
+  
+  --color-border: hsl(190 50% 20%);
+  --color-input: hsl(240 10% 8%);
+  --color-ring: hsl(190 100% 50%);
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground font-sans antialiased overflow-hidden;
+    background-image: 
+      linear-gradient(to right, rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-position: center center;
+  }
+
+  /* Custom Scrollbar for Cyberpunk vibe */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-card;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-primary/30 rounded-none border-l border-card;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-primary/50;
+  }
+}
+
+@layer utilities {
+  .glow-text {
+    text-shadow: 0 0 10px var(--color-primary), 0 0 20px var(--color-primary);
+  }
+  .glow-text-secondary {
+    text-shadow: 0 0 10px var(--color-secondary), 0 0 20px var(--color-secondary);
+  }
+  .glow-box {
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.2), inset 0 0 10px rgba(0, 255, 255, 0.1);
+  }
+  .glow-box-hover:hover {
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.4), inset 0 0 15px rgba(0, 255, 255, 0.2);
+  }
+  
+  /* CRT scanline effect overlay */
+  .scanlines::before {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    z-index: 50;
+    background-size: 100% 2px, 3px 100%;
+    pointer-events: none;
+  }
+}

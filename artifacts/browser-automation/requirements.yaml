@@ -1,0 +1,21 @@
+packages:
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility function to efficiently merge Tailwind CSS classes"
+  "lucide-react": "Beautiful vector icons"
+  "date-fns": "For formatting timestamps in logs and scheduler"
+  "framer-motion": "For fluid, cyberpunk-style entry animations and UI transitions"
+  "react-hook-form": "For robust form state management in settings"
+  "@hookform/resolvers": "Zod integration for form validation"
+  "zod": "Schema validation for forms"
+
+images:
+  - path: "artifacts/browser-automation/public/images/cyber-bg.png"
+    description: "Dark, moody cyberpunk grid background with subtle cyan and magenta neon light leaks. Very dark, mostly black with faint tech geometric patterns."
+    aspect_ratio: "16:9"
+  - path: "artifacts/browser-automation/public/images/logo-mark.png"
+    description: "Minimalist glowing cyan geometric logo mark resembling a stylized browser window or eye, cyberpunk tech aesthetic on solid black background."
+    aspect_ratio: "1:1"
+
+notes:
+  - "Assuming @workspace/api-client-react correctly exports all generated React Query hooks as shown in the API file."
+  - "The UI heavily relies on CSS variables for its cyberpunk theme, leveraging custom Tailwind utilities."

@@ -1,0 +1,767 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Browser Automation Tool API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: license
+    description: License management
+  - name: urls
+    description: URL management
+  - name: automation
+    description: Automation controls
+  - name: proxies
+    description: Proxy management
+  - name: logs
+    description: Log management
+  - name: scheduler
+    description: Task scheduler
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /license/activate:
+    post:
+      operationId: activateLicense
+      tags: [license]
+      summary: Activate license key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LicenseActivateRequest"
+      responses:
+        "200":
+          description: License activated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LicenseStatus"
+        "400":
+          description: Invalid license
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /license/status:
+    get:
+      operationId: getLicenseStatus
+      tags: [license]
+      summary: Get license status
+      responses:
+        "200":
+          description: License status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LicenseStatus"
+
+  /urls:
+    get:
+      operationId: getUrls
+      tags: [urls]
+      summary: Get all URLs
+      responses:
+        "200":
+          description: List of URLs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UrlEntry"
+    post:
+      operationId: createUrl
+      tags: [urls]
+      summary: Add a URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUrlRequest"
+      responses:
+        "201":
+          description: URL created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UrlEntry"
+
+  /urls/import:
+    post:
+      operationId: importUrls
+      tags: [urls]
+      summary: Import URLs from text (one per line)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportUrlsRequest"
+      responses:
+        "200":
+          description: URLs imported
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportUrlsResponse"
+
+  /urls/export:
+    get:
+      operationId: exportUrls
+      tags: [urls]
+      summary: Export URLs as plain text
+      responses:
+        "200":
+          description: URLs as text
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportUrlsResponse"
+
+  /urls/{id}:
+    put:
+      operationId: updateUrl
+      tags: [urls]
+      summary: Update a URL
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUrlRequest"
+      responses:
+        "200":
+          description: URL updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UrlEntry"
+    delete:
+      operationId: deleteUrl
+      tags: [urls]
+      summary: Delete a URL
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: URL deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /automation/start:
+    post:
+      operationId: startAutomation
+      tags: [automation]
+      summary: Start automation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutomationSettings"
+      responses:
+        "200":
+          description: Automation started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationStatus"
+
+  /automation/stop:
+    post:
+      operationId: stopAutomation
+      tags: [automation]
+      summary: Stop automation
+      responses:
+        "200":
+          description: Automation stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationStatus"
+
+  /automation/pause:
+    post:
+      operationId: pauseAutomation
+      tags: [automation]
+      summary: Pause automation
+      responses:
+        "200":
+          description: Automation paused
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationStatus"
+
+  /automation/resume:
+    post:
+      operationId: resumeAutomation
+      tags: [automation]
+      summary: Resume automation
+      responses:
+        "200":
+          description: Automation resumed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationStatus"
+
+  /automation/status:
+    get:
+      operationId: getAutomationStatus
+      tags: [automation]
+      summary: Get automation status
+      responses:
+        "200":
+          description: Current automation status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationStatus"
+
+  /proxies:
+    get:
+      operationId: getProxies
+      tags: [proxies]
+      summary: Get all proxies
+      responses:
+        "200":
+          description: List of proxies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProxyEntry"
+    post:
+      operationId: addProxy
+      tags: [proxies]
+      summary: Add a proxy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProxyRequest"
+      responses:
+        "201":
+          description: Proxy added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProxyEntry"
+
+  /proxies/{id}:
+    delete:
+      operationId: deleteProxy
+      tags: [proxies]
+      summary: Delete a proxy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Proxy deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /proxies/import:
+    post:
+      operationId: importProxies
+      tags: [proxies]
+      summary: Import proxies from text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportProxiesRequest"
+      responses:
+        "200":
+          description: Proxies imported
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportProxiesResponse"
+
+  /logs:
+    get:
+      operationId: getLogs
+      tags: [logs]
+      summary: Get all logs
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 200
+      responses:
+        "200":
+          description: List of logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LogEntry"
+
+  /logs/clear:
+    post:
+      operationId: clearLogs
+      tags: [logs]
+      summary: Clear all logs
+      responses:
+        "200":
+          description: Logs cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /logs/save:
+    post:
+      operationId: saveLogs
+      tags: [logs]
+      summary: Save logs to file
+      responses:
+        "200":
+          description: Logs saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaveLogsResponse"
+
+  /scheduler:
+    get:
+      operationId: getScheduledTasks
+      tags: [scheduler]
+      summary: Get all scheduled tasks
+      responses:
+        "200":
+          description: List of scheduled tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScheduledTask"
+    post:
+      operationId: createScheduledTask
+      tags: [scheduler]
+      summary: Create a scheduled task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateScheduledTaskRequest"
+      responses:
+        "201":
+          description: Task created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduledTask"
+
+  /scheduler/{id}:
+    delete:
+      operationId: deleteScheduledTask
+      tags: [scheduler]
+      summary: Delete a scheduled task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Task deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    LicenseActivateRequest:
+      type: object
+      properties:
+        key:
+          type: string
+      required:
+        - key
+
+    LicenseStatus:
+      type: object
+      properties:
+        activated:
+          type: boolean
+        key:
+          type: string
+        expiresAt:
+          type: string
+          nullable: true
+        tier:
+          type: string
+          nullable: true
+      required:
+        - activated
+
+    UrlEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        label:
+          type: string
+          nullable: true
+        enabled:
+          type: boolean
+        visitCount:
+          type: integer
+        lastVisited:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - id
+        - url
+        - enabled
+        - visitCount
+        - createdAt
+
+    CreateUrlRequest:
+      type: object
+      properties:
+        url:
+          type: string
+        label:
+          type: string
+          nullable: true
+      required:
+        - url
+
+    UpdateUrlRequest:
+      type: object
+      properties:
+        url:
+          type: string
+        label:
+          type: string
+          nullable: true
+        enabled:
+          type: boolean
+
+    ImportUrlsRequest:
+      type: object
+      properties:
+        text:
+          type: string
+      required:
+        - text
+
+    ImportUrlsResponse:
+      type: object
+      properties:
+        imported:
+          type: integer
+        skipped:
+          type: integer
+        urls:
+          type: array
+          items:
+            $ref: "#/components/schemas/UrlEntry"
+      required:
+        - imported
+        - skipped
+        - urls
+
+    ExportUrlsResponse:
+      type: object
+      properties:
+        text:
+          type: string
+        count:
+          type: integer
+      required:
+        - text
+        - count
+
+    AutomationSettings:
+      type: object
+      properties:
+        concurrentSessions:
+          type: integer
+          default: 3
+        delayBetweenUrls:
+          type: integer
+          description: Delay in ms
+          default: 2000
+        minRandomWait:
+          type: integer
+          description: Min random wait in ms
+          default: 1000
+        maxRandomWait:
+          type: integer
+          description: Max random wait in ms
+          default: 5000
+        scrollSpeed:
+          type: string
+          enum: [slow, medium, fast]
+          default: medium
+        headless:
+          type: boolean
+          default: true
+        randomMouseMovement:
+          type: boolean
+          default: false
+        clickInternalLinks:
+          type: boolean
+          default: false
+        useProxies:
+          type: boolean
+          default: false
+        rotateProxies:
+          type: boolean
+          default: false
+      required:
+        - concurrentSessions
+        - delayBetweenUrls
+        - minRandomWait
+        - maxRandomWait
+        - scrollSpeed
+        - headless
+        - randomMouseMovement
+        - clickInternalLinks
+        - useProxies
+        - rotateProxies
+
+    AutomationStatus:
+      type: object
+      properties:
+        state:
+          type: string
+          enum: [idle, running, paused, stopping]
+        activeSessions:
+          type: integer
+        completedSessions:
+          type: integer
+        totalUrlsProcessed:
+          type: integer
+        totalUrls:
+          type: integer
+        settings:
+          $ref: "#/components/schemas/AutomationSettings"
+          nullable: true
+        startedAt:
+          type: string
+          nullable: true
+      required:
+        - state
+        - activeSessions
+        - completedSessions
+        - totalUrlsProcessed
+        - totalUrls
+
+    ProxyEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        proxy:
+          type: string
+        type:
+          type: string
+          enum: [http, socks5]
+          default: http
+        enabled:
+          type: boolean
+        lastUsed:
+          type: string
+          nullable: true
+      required:
+        - id
+        - proxy
+        - type
+        - enabled
+
+    CreateProxyRequest:
+      type: object
+      properties:
+        proxy:
+          type: string
+        type:
+          type: string
+          enum: [http, socks5]
+          default: http
+      required:
+        - proxy
+
+    ImportProxiesRequest:
+      type: object
+      properties:
+        text:
+          type: string
+      required:
+        - text
+
+    ImportProxiesResponse:
+      type: object
+      properties:
+        imported:
+          type: integer
+        skipped:
+          type: integer
+      required:
+        - imported
+        - skipped
+
+    LogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        timestamp:
+          type: string
+        level:
+          type: string
+          enum: [info, warn, error, success]
+        message:
+          type: string
+        url:
+          type: string
+          nullable: true
+        sessionId:
+          type: string
+          nullable: true
+      required:
+        - id
+        - timestamp
+        - level
+        - message
+
+    SaveLogsResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        filePath:
+          type: string
+      required:
+        - success
+        - filePath
+
+    ScheduledTask:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        scheduledAt:
+          type: string
+          nullable: true
+        runNow:
+          type: boolean
+        settings:
+          $ref: "#/components/schemas/AutomationSettings"
+        status:
+          type: string
+          enum: [pending, running, completed, failed]
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - runNow
+        - settings
+        - status
+        - createdAt
+
+    CreateScheduledTaskRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        scheduledAt:
+          type: string
+          nullable: true
+        runNow:
+          type: boolean
+          default: false
+        settings:
+          $ref: "#/components/schemas/AutomationSettings"
+      required:
+        - name
+        - runNow
+        - settings
